@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Almost Married Run — Shakeout Run Pre-Boda</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --warm: #f5f0eb;
+            --cream: #faf8f5;
+            --sage: #7a8c6e;
+            --sage-light: #a3b494;
+            --sage-dark: #5c6b52;
+            --terracotta: #c4703f;
+            --terracotta-light: #e8a87c;
+            --charcoal: #2d2d2d;
+            --text: #3a3a3a;
+            --text-light: #6b6b6b;
+            --gold: #c9a96e;
+            --gold-light: #e6d5b0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            background: var(--cream);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Language Toggle ── */
+        .lang-toggle {
+            position: fixed;
+            top: 1.25rem;
+            right: 1.25rem;
+            z-index: 1000;
+            display: flex;
+            background: rgba(0,0,0,0.35);
+            backdrop-filter: blur(12px);
+            border-radius: 50px;
+            padding: 4px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .lang-btn {
+            padding: 0.4rem 0.9rem;
+            border: none;
+            background: transparent;
+            color: rgba(255,255,255,0.6);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: all 0.25s;
+        }
+
+        .lang-btn.active {
+            background: white;
+            color: var(--charcoal);
+        }
+
+        /* ── i18n: hide/show by lang ── */
+        [data-lang="en"] { display: none; }
+        html[lang="en"] [data-lang="en"] { display: initial; }
+        html[lang="en"] [data-lang="es"] { display: none; }
+        /* For block elements */
+        div[data-lang="en"], p[data-lang="en"], span[data-lang="en"], h2[data-lang="en"], h3[data-lang="en"], h4[data-lang="en"], li[data-lang="en"] { display: none; }
+        html[lang="en"] div[data-lang="en"], html[lang="en"] p[data-lang="en"], html[lang="en"] span[data-lang="en"], html[lang="en"] h2[data-lang="en"], html[lang="en"] h3[data-lang="en"], html[lang="en"] h4[data-lang="en"], html[lang="en"] li[data-lang="en"] { display: block; }
+        html[lang="en"] div[data-lang="es"], html[lang="en"] p[data-lang="es"], html[lang="en"] span[data-lang="es"], html[lang="en"] h2[data-lang="es"], html[lang="en"] h3[data-lang="es"], html[lang="en"] h4[data-lang="es"], html[lang="en"] li[data-lang="es"] { display: none; }
+        /* Inline spans inside flex */
+        html[lang="en"] span[data-lang="en"] { display: inline; }
+        html[lang="en"] span[data-lang="es"] { display: none; }
+
+        /* ── Hero ── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(160deg, #2d2d2d 0%, #4a4a3a 50%, var(--sage-dark) 100%);
+            color: white;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .hero-content { position: relative; z-index: 1; max-width: 700px; }
+
+        .hero-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero-label {
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-size: 0.75rem;
+            color: var(--gold-light);
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 7vw, 4.5rem);
+            font-weight: 700;
+            line-height: 1.15;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero h1 em {
+            font-style: italic;
+            color: var(--terracotta-light);
+        }
+
+        .hero-subtitle {
+            font-size: 1.15rem;
+            font-weight: 300;
+            color: rgba(255,255,255,0.75);
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-detail {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            min-width: 140px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-detail-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold-light);
+            margin-bottom: 0.25rem;
+        }
+
+        .hero-detail-value {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            background: var(--terracotta);
+            color: white;
+            text-decoration: none;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: var(--terracotta-light);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(196, 112, 63, 0.3);
+        }
+
+        /* ── Sections ── */
+        section { padding: 5rem 1.5rem; }
+
+        .container { max-width: 800px; margin: 0 auto; }
+
+        .section-label {
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 0.7rem;
+            color: var(--sage);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            margin-bottom: 1.5rem;
+            color: var(--charcoal);
+        }
+
+        /* ── About ── */
+        .about { background: var(--warm); }
+
+        .about p { font-size: 1.05rem; color: var(--text-light); margin-bottom: 1rem; }
+
+        .about .highlight-box {
+            background: white;
+            border-left: 4px solid var(--sage);
+            padding: 1.5rem 2rem;
+            border-radius: 0 12px 12px 0;
+            margin: 2rem 0;
+            font-style: italic;
+            color: var(--sage-dark);
+        }
+
+        /* ── Info Cards ── */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+            margin-top: 2rem;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid rgba(0,0,0,0.06);
+            transition: transform 0.2s;
+        }
+
+        .info-card:hover { transform: translateY(-3px); }
+        .info-card-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+        .info-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.35rem; }
+        .info-card p { font-size: 0.85rem; color: var(--text-light); line-height: 1.5; }
+
+        /* ── Map ── */
+        .map-section { background: var(--charcoal); color: white; padding: 4rem 1.5rem; }
+        .map-section .section-label { color: var(--gold-light); }
+        .map-section .section-title { color: white; }
+
+        #map {
+            width: 100%;
+            height: 450px;
+            border-radius: 16px;
+            margin-top: 1.5rem;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .map-stats { display: flex; gap: 2rem; margin-top: 1.5rem; flex-wrap: wrap; }
+        .map-stat { text-align: center; }
+
+        .map-stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--terracotta-light);
+        }
+
+        .map-stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 0.25rem;
+        }
+
+        /* ── Elevation ── */
+        .elevation-container {
+            margin-top: 1.5rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 1.25rem;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .elevation-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 0.75rem;
+        }
+
+        #elevation-chart { width: 100%; height: 120px; }
+
+        /* ── Chapultepec ── */
+        .chapultepec { background: var(--sage-dark); color: white; }
+        .chapultepec .section-label { color: var(--gold-light); }
+        .chapultepec .section-title { color: white; }
+        .chapultepec p { color: rgba(255,255,255,0.8); margin-bottom: 1rem; font-size: 1rem; }
+
+        .fun-facts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .fun-fact {
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 1.25rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .fun-fact-icon { font-size: 1.3rem; margin-bottom: 0.5rem; }
+        .fun-fact h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.35rem; }
+        .fun-fact p { font-size: 0.85rem; color: rgba(255,255,255,0.65); margin-bottom: 0; }
+
+        /* ── Form ── */
+        .form-section { background: var(--warm); }
+
+        .form-wrapper {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            border: 1px solid rgba(0,0,0,0.06);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.04);
+            margin-top: 2rem;
+        }
+
+        .form-group { margin-bottom: 1.5rem; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--charcoal);
+        }
+
+        .form-group label .optional {
+            font-weight: 400;
+            color: var(--text-light);
+            font-size: 0.75rem;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="tel"],
+        .form-group input[type="number"],
+        .form-group input[type="date"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border: 1.5px solid #e0dcd7;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: #fdfcfb;
+            color: var(--text);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--sage);
+            box-shadow: 0 0 0 3px rgba(122, 140, 110, 0.15);
+        }
+
+        .form-group textarea { min-height: 100px; resize: vertical; }
+        .form-group select { cursor: pointer; }
+
+        .radio-group { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+        .radio-option { position: relative; }
+
+        .radio-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .radio-option label {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border: 1.5px solid #e0dcd7;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            background: #fdfcfb;
+        }
+
+        .radio-option input:checked + label {
+            background: var(--sage);
+            color: white;
+            border-color: var(--sage);
+        }
+
+        .radio-option label:hover { border-color: var(--sage-light); }
+
+        .companions-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .companions-row .number-input { width: 80px; }
+
+        .form-submit { margin-top: 2rem; text-align: center; }
+
+        .form-submit .btn-primary {
+            width: 100%;
+            max-width: 350px;
+            padding: 1.1rem 2rem;
+            font-size: 1.05rem;
+        }
+
+        /* ── Success ── */
+        .form-success { display: none; text-align: center; padding: 3rem 2rem; }
+        .form-success.active { display: block; }
+        .form-success .success-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+        .form-success h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: var(--charcoal);
+        }
+
+        .form-success p { color: var(--text-light); font-size: 1rem; }
+
+        /* ── Footer ── */
+        footer {
+            text-align: center;
+            padding: 4rem 1.5rem;
+            background: var(--charcoal);
+            color: white;
+        }
+
+        footer .footer-emoji { font-size: 2.5rem; margin-bottom: 1rem; }
+
+        footer h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            margin-bottom: 0.5rem;
+        }
+
+        footer p { color: rgba(255,255,255,0.5); font-size: 0.85rem; }
+
+        /* ── Responsive ── */
+        @media (max-width: 600px) {
+            section { padding: 3.5rem 1.25rem; }
+            .hero-details { gap: 0.75rem; }
+            .hero-detail { min-width: 120px; padding: 0.75rem 1rem; }
+            .form-wrapper { padding: 1.5rem; }
+            .map-stats { gap: 1rem; }
+            #map { height: 320px; }
+        }
+
+        html { scroll-behavior: smooth; }
+
+        .location-link {
+            color: var(--terracotta-light);
+            text-decoration: none;
+            border-bottom: 1px dashed var(--terracotta-light);
+            transition: opacity 0.2s;
+        }
+
+        .location-link:hover { opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+<!-- ═══ Language Toggle ═══ -->
+<div class="lang-toggle">
+    <button class="lang-btn active" id="btn-es" onclick="setLang('es')">ES</button>
+    <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+</div>
+
+<!-- ════════ HERO ════════ -->
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-icon">🏃‍♂️ 💍 🏃‍♀️</div>
+
+        <p class="hero-label">
+            <span data-lang="es">Shakeout Run Pre-Boda</span>
+            <span data-lang="en">Pre-Wedding Shakeout Run</span>
+        </p>
+
+        <h1>Almost <em>Married</em> Run</h1>
+
+        <p class="hero-subtitle" data-lang="es">Una carrera relajada antes del gran día. Correr, caminar o solo venir por las tortas.</p>
+        <p class="hero-subtitle" data-lang="en">A chill run before the big day. Run, walk, or just come for the food.</p>
+
+        <div class="hero-details">
+            <div class="hero-detail">
+                <p class="hero-detail-label">
+                    <span data-lang="es">Fecha</span>
+                    <span data-lang="en">Date</span>
+                </p>
+                <p class="hero-detail-value" id="event-date">
+                    <span data-lang="es">15 de mayo, 2026</span>
+                    <span data-lang="en">May 15, 2026</span>
+                </p>
+            </div>
+            <div class="hero-detail">
+                <p class="hero-detail-label">
+                    <span data-lang="es">Hora</span>
+                    <span data-lang="en">Time</span>
+                </p>
+                <p class="hero-detail-value">8:30 AM</p>
+            </div>
+            <div class="hero-detail">
+                <p class="hero-detail-label">
+                    <span data-lang="es">Distancia</span>
+                    <span data-lang="en">Distance</span>
+                </p>
+                <p class="hero-detail-value">5 km</p>
+            </div>
+            <div class="hero-detail">
+                <p class="hero-detail-label">
+                    <span data-lang="es">Ritmo</span>
+                    <span data-lang="en">Pace</span>
+                </p>
+                <p class="hero-detail-value">
+                    <span data-lang="es">Conversacional</span>
+                    <span data-lang="en">Conversational</span>
+                </p>
+            </div>
+        </div>
+
+        <a href="#registro" class="btn-primary">
+            <span data-lang="es">Quiero ir</span>
+            <span data-lang="en">Count me in</span>
+        </a>
+    </div>
+</section>
+
+<!-- ════════ ABOUT ════════ -->
+<section class="about">
+    <div class="container">
+        <p class="section-label">
+            <span data-lang="es">Sobre el evento</span>
+            <span data-lang="en">About the event</span>
+        </p>
+
+        <div class="highlight-box" data-lang="es">
+            No importa si corres, caminas, trotas o simplemente vienes a echarte unas tortas de chilaquiles
+            al final. Lo importante es que estés ahí.
+        </div>
+        <div class="highlight-box" data-lang="en">
+            It doesn't matter if you run, walk, jog, or just show up for the chilaquiles tortas at the end.
+            What matters is that you're there.
+        </div>
+
+        <p data-lang="es" style="margin-top:1.5rem">
+            <strong>¿Qué es una torta de chilaquil?</strong> Es una obra maestra callejera de la Ciudad de México:
+            un bolillo crujiente relleno de chilaquiles (totopos bañados en salsa roja o verde con crema y queso),
+            porque en México todo cabe en una torta.
+        </p>
+        <p data-lang="en" style="margin-top:1.5rem">
+            <strong>What's a torta de chilaquil?</strong> It's a Mexico City street food masterpiece:
+            a crusty bolillo roll stuffed with chilaquiles (tortilla chips smothered in red or green salsa with
+            cream and cheese) — because in Mexico, everything fits in a torta.
+        </p>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-card-icon">📍</div>
+                <h3 data-lang="es">Punto de encuentro</h3>
+                <h3 data-lang="en">Meeting point</h3>
+                <p>
+                    <a class="location-link" href="https://maps.google.com/?q=19.41873620748335,-99.1976913502921" target="_blank" rel="noopener">
+                        Kiosko E5 — Tapatía Chapultepec, 2a Sección del Bosque de Chapultepec
+                    </a>
+                </p>
+            </div>
+            <div class="info-card">
+                <div class="info-card-icon">🕣</div>
+                <h3 data-lang="es">Horario</h3>
+                <h3 data-lang="en">Schedule</h3>
+                <p data-lang="es">Nos vemos a las 8:30 AM. Arrancamos a las 8:45. Sin prisa.</p>
+                <p data-lang="en">Meet at 8:30 AM. We start at 8:45. No rush.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-card-icon">🏃</div>
+                <h3 data-lang="es">Ritmo</h3>
+                <h3 data-lang="en">Pace</h3>
+                <p data-lang="es">Conversacional — la idea es platicar, no competir. Puedes correr o caminar a tu paso.</p>
+                <p data-lang="en">Conversational — the idea is to chat, not compete. Run or walk at your own pace.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-card-icon">🌮</div>
+                <h3 data-lang="es">Después</h3>
+                <h3 data-lang="en">Afterwards</h3>
+                <p data-lang="es">Tortas de chilaquiles para todos. Rojos o verdes, tú decides.</p>
+                <p data-lang="en">Chilaquiles tortas for everyone. Red or green salsa — your call.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ════════ RUTA / ROUTE ════════ -->
+<section class="map-section">
+    <div class="container">
+        <p class="section-label">
+            <span data-lang="es">La ruta</span>
+            <span data-lang="en">The route</span>
+        </p>
+
+        <h2 class="section-title" data-lang="es" style="color:white">5 km por Chapultepec</h2>
+        <h2 class="section-title" data-lang="en" style="color:white">5 km through Chapultepec</h2>
+
+        <div id="map"></div>
+
+        <div class="map-stats">
+            <div class="map-stat">
+                <p class="map-stat-value">5 km</p>
+                <p class="map-stat-label">
+                    <span data-lang="es">Distancia</span>
+                    <span data-lang="en">Distance</span>
+                </p>
+            </div>
+            <div class="map-stat">
+                <p class="map-stat-value" id="ele-gain">—</p>
+                <p class="map-stat-label">
+                    <span data-lang="es">Ganancia de elevación</span>
+                    <span data-lang="en">Elevation gain</span>
+                </p>
+            </div>
+            <div class="map-stat">
+                <p class="map-stat-value" id="ele-min">—</p>
+                <p class="map-stat-label">
+                    <span data-lang="es">Elev. mínima</span>
+                    <span data-lang="en">Min. elev.</span>
+                </p>
+            </div>
+            <div class="map-stat">
+                <p class="map-stat-value" id="ele-max">—</p>
+                <p class="map-stat-label">
+                    <span data-lang="es">Elev. máxima</span>
+                    <span data-lang="en">Max. elev.</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="elevation-container">
+            <p class="elevation-title">
+                <span data-lang="es">Perfil de elevación</span>
+                <span data-lang="en">Elevation profile</span>
+            </p>
+            <canvas id="elevation-chart"></canvas>
+        </div>
+    </div>
+</section>
+
+<!-- ════════ CHAPULTEPEC ════════ -->
+<section class="chapultepec">
+    <div class="container">
+        <p class="section-label">
+            <span data-lang="es">El escenario</span>
+            <span data-lang="en">The venue</span>
+        </p>
+
+        <h2 class="section-title" data-lang="es" style="color:white">Bosque de Chapultepec</h2>
+        <h2 class="section-title" data-lang="en" style="color:white">Chapultepec Forest</h2>
+
+        <p data-lang="es">
+            Chapultepec no es solo un parque: es uno de los espacios urbanos más grandes y antiguos del
+            continente americano, con más de 800 hectáreas de historia viva. Su nombre viene del náhuatl
+            <em>Chapoltepēc</em>, que significa "en el cerro del chapulín (saltamontes)".
+        </p>
+        <p data-lang="en">
+            Chapultepec isn't just a park — it's one of the largest and oldest urban green spaces in the
+            Americas, spanning over 800 hectares of living history. Its name comes from Nahuatl
+            <em>Chapoltepēc</em>, meaning "on the grasshopper's hill."
+        </p>
+
+        <p data-lang="es">
+            Ha sido refugio de gobernantes aztecas, campo de batalla durante la intervención estadounidense
+            de 1847 (la famosa defensa de los Niños Héroes), residencia imperial de Maximiliano y Carlota,
+            y residencia presidencial. Hoy es el pulmón verde de la Ciudad de México y un lugar que une a
+            millones de personas cada semana.
+        </p>
+        <p data-lang="en">
+            It has served as a retreat for Aztec rulers, a battlefield during the 1847 U.S. intervention
+            (the legendary defense by the Niños Héroes), an imperial residence for Maximilian and Carlota,
+            and a presidential home. Today it's the green lung of Mexico City, bringing together millions
+            of people every week.
+        </p>
+
+        <div class="fun-facts">
+            <div class="fun-fact">
+                <div class="fun-fact-icon">🏛️</div>
+                <h4 data-lang="es">Más antiguo que Central Park</h4>
+                <h4 data-lang="en">Older than Central Park</h4>
+                <p data-lang="es">Chapultepec fue declarado sitio de uso público en 1530 por Carlos V, más de 300 años antes que Central Park en Nueva York.</p>
+                <p data-lang="en">Chapultepec was declared a public site in 1530 by Charles V — over 300 years before Central Park in New York.</p>
+            </div>
+            <div class="fun-fact">
+                <div class="fun-fact-icon">🌳</div>
+                <h4 data-lang="es">Ahuehuetes milenarios</h4>
+                <h4 data-lang="en">Ancient Montezuma cypresses</h4>
+                <p data-lang="es">Alberga ahuehuetes (sabinos) de más de 700 años de antigüedad, los mismos que daban sombra a los tlatoanis mexicas.</p>
+                <p data-lang="en">It houses Montezuma cypresses over 700 years old — the same trees that shaded Aztec rulers.</p>
+            </div>
+            <div class="fun-fact">
+                <div class="fun-fact-icon">🦎</div>
+                <h4 data-lang="es">Biodiversidad urbana</h4>
+                <h4 data-lang="en">Urban biodiversity</h4>
+                <p data-lang="es">Más de 800 especies de fauna habitan el bosque, incluido el ajolote, especie endémica de México en peligro de extinción.</p>
+                <p data-lang="en">Over 800 animal species live in the forest, including the axolotl, an endangered species endemic to Mexico.</p>
+            </div>
+            <div class="fun-fact">
+                <div class="fun-fact-icon">🏃‍♂️</div>
+                <h4 data-lang="es">Meca del running en CDMX</h4>
+                <h4 data-lang="en">CDMX's running mecca</h4>
+                <p data-lang="es">Con senderos bien mantenidos y una altitud de ~2,280 m sobre el nivel del mar, es el circuito favorito de miles de corredores capitalinos.</p>
+                <p data-lang="en">With well-maintained trails at ~2,280 m above sea level, it's the favorite circuit for thousands of runners in the capital.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ════════ REGISTRO / REGISTER ════════ -->
+<section class="form-section" id="registro">
+    <div class="container">
+        <p class="section-label">
+            <span data-lang="es">Registro</span>
+            <span data-lang="en">Register</span>
+        </p>
+
+        <h2 class="section-title" data-lang="es">Apúntate al run</h2>
+        <h2 class="section-title" data-lang="en">Sign up for the run</h2>
+
+        <div class="form-wrapper" id="form-container">
+            <form id="registration-form">
+
+                <div class="form-group">
+                    <label for="nombre">
+                        <span data-lang="es">Nombre</span>
+                        <span data-lang="en">Name</span>
+                    </label>
+                    <input type="text" id="nombre" name="nombre" data-ph-es="Tu nombre" data-ph-en="Your name" placeholder="Tu nombre" required>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <span data-lang="es">¿Qué vas a hacer?</span>
+                        <span data-lang="en">What will you do?</span>
+                    </label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="act-correr" name="actividad" value="Correr" required>
+                            <label for="act-correr">
+                                <span data-lang="es">🏃 Correr</span>
+                                <span data-lang="en">🏃 Run</span>
+                            </label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="act-caminar" name="actividad" value="Caminar">
+                            <label for="act-caminar">
+                                <span data-lang="es">🚶 Caminar</span>
+                                <span data-lang="en">🚶 Walk</span>
+                            </label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="act-tortas" name="actividad" value="Solo tortas">
+                            <label for="act-tortas">
+                                <span data-lang="es">🌮 Solo vengo por las tortas</span>
+                                <span data-lang="en">🌮 Just here for the food</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <span data-lang="es">¿Chilaquiles rojos o verdes?</span>
+                        <span data-lang="en">Red or green chilaquiles?</span>
+                    </label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="chila-rojos" name="chilaquiles" value="Rojos" required>
+                            <label for="chila-rojos">
+                                <span data-lang="es">🔴 Rojos</span>
+                                <span data-lang="en">🔴 Red</span>
+                            </label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="chila-verdes" name="chilaquiles" value="Verdes">
+                            <label for="chila-verdes">
+                                <span data-lang="es">🟢 Verdes</span>
+                                <span data-lang="en">🟢 Green</span>
+                            </label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="chila-ambos" name="chilaquiles" value="Ambos">
+                            <label for="chila-ambos">
+                                <span data-lang="es">🔴🟢 Ambos</span>
+                                <span data-lang="en">🔴🟢 Both</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <span data-lang="es">¿Traes acompañante(s)?</span>
+                        <span data-lang="en">Bringing anyone along?</span>
+                    </label>
+                    <div class="companions-row">
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="acomp-no" name="acompanante" value="No" required checked>
+                                <label for="acomp-no">No</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="acomp-si" name="acompanante" value="Sí">
+                                <label for="acomp-si">
+                                    <span data-lang="es">Sí</span>
+                                    <span data-lang="en">Yes</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div id="companions-count" style="display:none;">
+                            <input type="number" id="num-acompanantes" name="num_acompanantes"
+                                   class="number-input" min="1" max="10" value="1"
+                                   data-ph-es="¿Cuántos?" data-ph-en="How many?" placeholder="¿Cuántos?">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="mensaje">
+                        <span data-lang="es">Mensaje o comentario <span class="optional">(opcional)</span></span>
+                        <span data-lang="en">Message or comment <span class="optional">(optional)</span></span>
+                    </label>
+                    <textarea id="mensaje" name="mensaje"
+                              data-ph-es="¿Algo que quieras decirnos?"
+                              data-ph-en="Anything you'd like to tell us?"
+                              placeholder="¿Algo que quieras decirnos?"></textarea>
+                </div>
+
+                <div class="form-submit">
+                    <button type="submit" class="btn-primary">
+                        <span data-lang="es">Confirmar asistencia</span>
+                        <span data-lang="en">Confirm attendance</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Success state -->
+        <div class="form-wrapper form-success" id="form-success">
+            <div class="success-icon">🎉</div>
+            <h3 data-lang="es">¡Registrado!</h3>
+            <h3 data-lang="en">You're in!</h3>
+            <p data-lang="es">Nos vemos en Chapultepec. No olvides tus tenis y las ganas de pasarla bien.</p>
+            <p data-lang="en">See you at Chapultepec. Don't forget your running shoes and good vibes.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ════════ FOOTER ════════ -->
+<footer>
+    <div class="footer-emoji">🏃‍♂️💍🌮</div>
+    <h2 data-lang="es">Nos vemos ahí</h2>
+    <h2 data-lang="en">See you there</h2>
+    <p style="margin-top:0.5rem; color: rgba(255,255,255,0.4); font-size:0.75rem;">
+        Almost Married Run — Chapultepec, CDMX
+    </p>
+</footer>
+
+<!-- ════════ SCRIPTS ════════ -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ── Language Toggle ──
+function setLang(lang) {
+    document.documentElement.lang = lang;
+    document.getElementById('btn-es').classList.toggle('active', lang === 'es');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+    // Update placeholders
+    document.querySelectorAll('[data-ph-' + lang + ']').forEach(el => {
+        el.placeholder = el.getAttribute('data-ph-' + lang);
+    });
+
+    localStorage.setItem('amr-lang', lang);
+}
+
+// Default to English, restore saved preference
+(function() {
+    const saved = localStorage.getItem('amr-lang');
+    setLang(saved || 'en');
+})();
+
+// ── GPX Route Data ──
+const trackPoints = [
+    [19.418602930381894,-99.19808990322053,2289.64],
+    [19.418785655871034,-99.19826030731201,2289.94],
+    [19.418935775756836,-99.19838905334473,2290.21],
+    [19.41910743713379,-99.19845342636108,2290.04],
+    [19.419406419619918,-99.1984854452312,2289.85],
+    [19.419708251953125,-99.19851779937744,2289.72],
+    [19.419987201690674,-99.19866800308228,2289.06],
+    [19.42011594772339,-99.19881820678711,2288.92],
+    [19.420223236083984,-99.19898986816406,2289.13],
+    [19.420289369300008,-99.1992177721113,2289.41],
+    [19.42035550251603,-99.19944542460144,2289.55],
+    [19.42035550251603,-99.19944550842047,2289.64],
+    [19.420416355133057,-99.19965505599976,2289.57],
+    [19.420437812805176,-99.19991254806519,2289.04],
+    [19.420437896624207,-99.20010566711426,2288.86],
+    [19.420384168624878,-99.20029886998236,2288.82],
+    [19.420330608263612,-99.2004919052124,2288.9],
+    [19.420266151428223,-99.20066356658936,2288.96],
+    [19.4201482180506,-99.20083506032825,2288.93],
+    [19.420030117034912,-99.20100688934326,2288.82],
+    [19.419987285509706,-99.20109272003174,2288.75],
+    [19.4198424462229,-99.20131785795093,2288.74],
+    [19.419794166460633,-99.2013931274414,2288.87],
+    [19.419751167297363,-99.20145750045776,2289.03],
+    [19.419686794281006,-99.20141458511353,2289.21],
+    [19.41953700967133,-99.20131827704608,2289.46],
+    [19.419386386871338,-99.20122146606445,2289.64],
+    [19.419493675231934,-99.20102834701538,2289.63],
+    [19.419450759887695,-99.20085668563843,2289.72],
+    [19.41932201385498,-99.200599193573,2289.7],
+    [19.41957950592041,-99.20055627822876,2289.78],
+    [19.4197940826416,-99.20040607452393,2289.79],
+    [19.419944286346436,-99.2001485824585,2289.79],
+    [19.420008659362793,-99.19991254806519,2289.73],
+    [19.420008659362793,-99.19967651367188,2289.64],
+    [19.419922828674316,-99.19952630996704,2289.47],
+    [19.419751670211554,-99.19940862804651,2289.23],
+    [19.41957950592041,-99.19929027557373,2289.18],
+    [19.41951689310372,-99.19929027557373,2289.11],
+    [19.419407844543457,-99.19929027557373,2289.03],
+    [19.419215312227607,-99.19918332248926,2288.97],
+    [19.419021606445312,-99.19907569885254,2288.84],
+    [19.418957233428955,-99.19901132583618,2288.79],
+    [19.41882848739624,-99.19920444488525,2288.61],
+    [19.41865313798189,-99.1993797942996,2288.45],
+    [19.41861391067505,-99.19941902160645,2288.28],
+    [19.41859245300293,-99.19931173324585,2288.04],
+    [19.41859245300293,-99.19919983483851,2287.79],
+    [19.41859245300293,-99.19918298721313,2287.52],
+    [19.418656826019287,-99.198989700526,2287.3],
+    [19.418721199035645,-99.19879674911499,2287.09],
+    [19.418721199035645,-99.19873237609863,2286.8],
+    [19.418678283691406,-99.19860363006592,2286.47],
+    [19.418506622314453,-99.19843196868896,2285.92],
+    [19.41827142611146,-99.1983107663691,2285.19],
+    [19.418036229908466,-99.19818964786828,2284.64],
+    [19.41779851913452,-99.19806718826294,2284.68],
+    [19.417562736198306,-99.19789426960051,2284.62],
+    [19.417476654052734,-99.19783115386963,2284.52],
+    [19.41736936569214,-99.19759511947632,2284.51],
+    [19.417219161987305,-99.19755220413208,2284.87],
+    [19.41706895828247,-99.19755220413208,2285.23],
+    [19.416855303570628,-99.19762697070837,2285.56],
+    [19.41663988865912,-99.19770240783691,2285.7],
+    [19.416403770446777,-99.19785261154175,2285.93],
+    [19.41622163169086,-99.19804531149566,2286.44],
+    [19.416038990020752,-99.19823884963989,2287.08],
+    [19.41595248878002,-99.19839735142887,2287.57],
+    [19.415910243988037,-99.1984748840332,2288.12],
+    [19.41584587097168,-99.19871091842651,2288.73],
+    [19.41584587097168,-99.19901132583618,2289.25],
+    [19.415888786315918,-99.19929027557373,2290.0],
+    [19.415996074676514,-99.19946193695068,2290.74],
+    [19.416114008054137,-99.19963343068957,2291.47],
+    [19.416232192888856,-99.19980525970459,2292.16],
+    [19.416382061317563,-99.1999551281333,2292.91],
+    [19.416532516479492,-99.20010566711426,2293.65],
+    [19.416725635528564,-99.20019149780273,2294.29],
+    [19.416725719347596,-99.20019149780273,2294.77],
+    [19.416896542534232,-99.20024489052594,2295.25],
+    [19.41706895828247,-99.20029878616333,2295.62],
+    [19.417207594960928,-99.20025612227619,2295.92],
+    [19.41734790802002,-99.20021295547485,2296.05],
+    [19.417529376223683,-99.20019158162177,2296.04],
+    [19.417712688446045,-99.20017004013062,2295.8],
+    [19.41786289215088,-99.20025587081909,2295.61],
+    [19.41801242530346,-99.2003092635423,2295.32],
+    [19.418163299560547,-99.20036315917969,2294.94],
+    [19.41846840083599,-99.20043247751892,2294.28],
+    [19.418776351958513,-99.2005024664104,2293.45],
+    [19.418941140174866,-99.20053984969854,2292.75],
+    [19.41910743713379,-99.20057773590088,2292.09],
+    [19.419236183166504,-99.20057773590088,2291.54],
+    [19.41932201385498,-99.200599193573,2289.7],
+    [19.419450759887695,-99.20085668563843,2289.72],
+    [19.419493675231934,-99.20102834701538,2289.63],
+    [19.419386386871338,-99.20122146606445,2289.64],
+    [19.41953608766198,-99.20131769031286,2289.74],
+    [19.419686794281006,-99.20141458511353,2289.21],
+    [19.419751167297363,-99.20145750045776,2289.03],
+    [19.41966542042792,-99.20165061950684,2289.49],
+    [19.419558132067323,-99.20187324285507,2289.65],
+    [19.419472217559814,-99.20205152593553,2289.81],
+    [19.419386386871338,-99.20222997665405,2290.15],
+    [19.419257640838623,-99.20225143432617,2290.62],
+    [19.419214725494385,-99.20233726501465,2291.18],
+    [19.419236183166504,-99.20242309570312,2291.81],
+    [19.419128894805908,-99.20246601104736,2292.55],
+    [19.418828571215272,-99.20253038406372,2293.6],
+    [19.418636290356517,-99.20250901021063,2294.58],
+    [19.418442333117127,-99.20248746871948,2295.49],
+    [19.41827142611146,-99.20247673988342,2296.25],
+    [19.41809892654419,-99.20246601104736,2297.11],
+    [19.418030781671405,-99.20248872600496,2297.99],
+    [19.417970264330506,-99.2025089263916,2298.9],
+    [19.417777564376593,-99.20266943983734,2300.0],
+    [19.41758394241333,-99.20283079147339,2300.78],
+    [19.417390823364258,-99.20291662216187,2301.46],
+    [19.417209271341562,-99.20294864103198,2302.08],
+    [19.417026042938232,-99.20298099517822,2302.87],
+    [19.416768634691834,-99.20291662216187,2303.7],
+    [19.41655397415161,-99.20280933380127,2304.42],
+    [19.416382312774658,-99.20270204544067,2305.01],
+    [19.416285837069154,-99.20256265439093,2305.56],
+    [19.416189193725586,-99.20242309570312,2305.95],
+    [19.416092550382018,-99.20214397832751,2306.03],
+    [19.415996074676514,-99.20186519622803,2306.06],
+    [19.41584587097168,-99.2017149925232,2306.21],
+    [19.415760040283203,-99.20167207717896,2306.42],
+    [19.415683010593057,-99.20166025869548,2306.54],
+    [19.415481090545654,-99.20162916183472,2306.64],
+    [19.41535234451294,-99.2016077041626,2306.75],
+    [19.41533088684082,-99.20156478881836,2306.74],
+    [19.415138186886907,-99.20140419155359,2306.72],
+    [19.414944648742676,-99.20124292373657,2306.85],
+    [19.414677349850535,-99.20109322294593,2306.74],
+    [19.41440829075873,-99.2009425163269,2306.66],
+    [19.41414099186659,-99.20079281553626,2306.68],
+    [19.41387184895575,-99.20064210891724,2306.48],
+    [19.413700103759766,-99.20055627822876,2306.31],
+    [19.413485527038574,-99.20055627822876,2306.18],
+    [19.413399696350098,-99.20057773590088,2306.16],
+    [19.41327128559351,-99.20068468898535,2306.19],
+    [19.4131422881037,-99.20079231262207,2306.27],
+    [19.413034999743104,-99.20089960098267,2306.41],
+    [19.412949169054627,-99.20100688934326,2306.65],
+    [19.41286333836615,-99.20107126235962,2306.93],
+    [19.412684803828597,-99.20124971307814,2307.32],
+    [19.412506269291043,-99.20142816379666,2307.75],
+    [19.41232681274414,-99.2016077041626,2308.14],
+    [19.41218993626535,-99.20173988677561,2308.56],
+    [19.4120526406914,-99.20187273994088,2309.11],
+    [19.411868238821626,-99.20205093920231,2309.77],
+    [19.411683082580566,-99.20222997665405,2310.3],
+    [19.41155433654785,-99.20227289199829,2310.7],
+    [19.411296844482422,-99.20225143432617,2311.07],
+    [19.411168098449707,-99.20225143432617,2311.51],
+    [19.410876156762242,-99.20223718509078,2312.09],
+    [19.41058429889381,-99.20222293585539,2312.7],
+    [19.410288333892822,-99.20220851898193,2313.28],
+    [19.410009467974305,-99.20218706130981,2313.65],
+    [19.409785084426403,-99.20213358476758,2313.96],
+    [19.40955877304077,-99.20207977294922,2314.38],
+    [19.40938769839704,-99.20198346488178,2314.93],
+    [19.409215534105897,-99.20188665390015,2315.56],
+    [19.409065330401063,-99.20180082321167,2316.14],
+    [19.409031299874187,-99.20177936553955,2316.66],
+    [19.408844970166683,-99.20166168361902,2317.19],
+    [19.408657550811768,-99.20154333114624,2317.83],
+    [19.408528804779053,-99.20145750045776,2318.38],
+    [19.408464515581727,-99.20135021209717,2318.75],
+    [19.408400058746338,-99.20113563537598,2318.83],
+    [19.408400058746338,-99.20083522796631,2318.67],
+    [19.408432245254517,-99.20064185746014,2318.55],
+    [19.408464515581727,-99.20044898986816,2318.4],
+    [19.408539617434144,-99.20027724467218,2318.15],
+    [19.40861471928656,-99.20010566711426,2317.7],
+    [19.40861463546753,-99.20010566711426,2317.05],
+    [19.408754026517272,-99.19985353946686,2316.2],
+    [19.408893501386046,-99.19960149563849,2315.13],
+    [19.40903297625482,-99.19934945181012,2313.88],
+    [19.40917261876166,-99.19909715652466,2312.55],
+    [19.409236991778016,-99.19894695281982,2311.06],
+    [19.409236907958984,-99.19894695281982,2309.62],
+    [19.40934411250055,-99.1987753752619,2307.91],
+    [19.409451484680176,-99.19860363006592,2306.13],
+    [19.40958023071289,-99.19836759567261,2304.41],
+    [19.409730350598693,-99.19811555184424,2302.71],
+    [19.409880470484495,-99.19786350801587,2300.83],
+    [19.410030590370297,-99.19761154800653,2298.92],
+    [19.410181045532227,-99.19735908508301,2297.16],
+    [19.410202503204346,-99.19731616973877,2295.62],
+    [19.410159587860107,-99.19729471206665,2294.16],
+    [19.41025547683239,-99.1971209552139,2292.7],
+    [19.410411044955254,-99.19683882035315,2291.54],
+    [19.41056669689715,-99.19655676931143,2290.34],
+    [19.410722348839045,-99.19627463445067,2289.07],
+    [19.41087800078094,-99.19599258340895,2287.79],
+    [19.411033568903804,-99.1957104485482,2286.83],
+    [19.411189556121826,-99.19542789459229,2285.98],
+    [19.41133975982666,-99.19519186019897,2285.23],
+    [19.411511421203613,-99.1951060295105,2284.83],
+    [19.41159725189209,-99.1951060295105,2284.59],
+    [19.41181182861328,-99.1951060295105,2284.53],
+    [19.411983573809266,-99.19519186019897,2284.55],
+    [19.41213369369507,-99.19527769088745,2284.59],
+    [19.412262439727783,-99.19527769088745,2284.58],
+    [19.41236981190741,-99.19534206390381,2284.67],
+    [19.41258430480957,-99.19542789459229,2284.62],
+    [19.41264876164496,-99.19549226760864,2284.74],
+    [19.412862416356802,-99.19558840803802,2284.84],
+    [19.41307783126831,-99.19568538665771,2285.1],
+    [19.4133407715708,-99.1958055831492,2285.5],
+    [19.413603795692325,-99.19592577964067,2285.87],
+    [19.41386983729899,-99.1960474010557,2285.93],
+    [19.414105536416173,-99.19615519233048,2285.83],
+    [19.41434131935239,-99.19626298360527,2285.59],
+    [19.41457986831665,-99.19637203216553,2285.31],
+    [19.414772149175406,-99.19644679874182,2285.04],
+    [19.414966106414795,-99.19652223587036,2284.85],
+    [19.41513692960143,-99.19654352590442,2284.63],
+    [19.4153094291687,-99.1965651512146,2284.41],
+    [19.415619056671858,-99.19652240350842,2284.29],
+    [19.415928767994046,-99.19647965580225,2284.21],
+    [19.416238479316235,-99.1964369919151,2284.3],
+    [19.41654810681939,-99.19639424420893,2284.07],
+    [19.41685781814158,-99.19635149650276,2283.92],
+    [19.417176246643066,-99.19630765914917,2283.93],
+    [19.4173264503479,-99.19630765914917,2284.07],
+    [19.417562568560243,-99.19639348983765,2284.33],
+    [19.417476654052734,-99.19647932052612,2284.39],
+    [19.417519569396973,-99.19654369354248,2284.4],
+    [19.41758394241333,-99.19673681259155,2284.37],
+    [19.417659044265747,-99.19692993164062,2283.87],
+    [19.417734229937196,-99.1971230506897,2283.61],
+    [19.41781997680664,-99.19728389941156,2283.62],
+    [19.417905807495117,-99.19744491577148,2283.96],
+    [19.418077133595943,-99.19761624187231,2284.42],
+    [19.418249214068055,-99.19778823852539,2284.76],
+    [19.418411068618298,-99.19791782274842,2285.12],
+];
+
+// ── Map ──
+const map = L.map('map', { scrollWheelZoom: false }).setView([19.4148, -99.1990], 15);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    maxZoom: 19
+}).addTo(map);
+
+const latlngs = trackPoints.map(p => [p[0], p[1]]);
+
+L.polyline(latlngs, {
+    color: '#c4703f',
+    weight: 4,
+    opacity: 0.9,
+    smoothFactor: 1
+}).addTo(map);
+
+const startIcon = L.divIcon({
+    html: '<div style="background:#7a8c6e;color:white;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,0.3);border:2px solid white;">A</div>',
+    iconSize: [32, 32],
+    iconAnchor: [16, 16],
+    className: ''
+});
+
+const endIcon = L.divIcon({
+    html: '<div style="background:#c4703f;color:white;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,0.3);border:2px solid white;">B</div>',
+    iconSize: [32, 32],
+    iconAnchor: [16, 16],
+    className: ''
+});
+
+L.marker(latlngs[0], { icon: startIcon })
+    .addTo(map)
+    .bindPopup('<strong>Inicio / Start</strong><br>Kiosko E5 — Tapatía Chapultepec');
+
+L.marker(latlngs[latlngs.length - 1], { icon: endIcon })
+    .addTo(map)
+    .bindPopup('<strong>Fin / Finish</strong><br>Regreso al punto de inicio');
+
+map.fitBounds(L.polyline(latlngs).getBounds().pad(0.1));
+
+// ── Elevation Stats ──
+const elevations = trackPoints.map(p => p[2]);
+const minEle = Math.min(...elevations);
+const maxEle = Math.max(...elevations);
+
+let gain = 0;
+for (let i = 1; i < elevations.length; i++) {
+    const diff = elevations[i] - elevations[i - 1];
+    if (diff > 0) gain += diff;
+}
+
+document.getElementById('ele-gain').textContent = Math.round(gain) + ' m';
+document.getElementById('ele-min').textContent = Math.round(minEle) + ' m';
+document.getElementById('ele-max').textContent = Math.round(maxEle) + ' m';
+
+// ── Elevation Chart ──
+(function drawElevation() {
+    const canvas = document.getElementById('elevation-chart');
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+
+    function render() {
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+
+        const w = rect.width;
+        const h = rect.height;
+        const padding = { top: 10, bottom: 25, left: 0, right: 0 };
+        const chartW = w - padding.left - padding.right;
+        const chartH = h - padding.top - padding.bottom;
+
+        const eleRange = maxEle - minEle || 1;
+        const n = elevations.length;
+
+        const gradient = ctx.createLinearGradient(0, padding.top, 0, h - padding.bottom);
+        gradient.addColorStop(0, 'rgba(196, 112, 63, 0.4)');
+        gradient.addColorStop(1, 'rgba(196, 112, 63, 0.05)');
+
+        ctx.beginPath();
+        ctx.moveTo(padding.left, h - padding.bottom);
+
+        for (let i = 0; i < n; i++) {
+            const x = padding.left + (i / (n - 1)) * chartW;
+            const y = padding.top + chartH - ((elevations[i] - minEle) / eleRange) * chartH;
+            ctx.lineTo(x, y);
+        }
+
+        ctx.lineTo(padding.left + chartW, h - padding.bottom);
+        ctx.closePath();
+        ctx.fillStyle = gradient;
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+            const x = padding.left + (i / (n - 1)) * chartW;
+            const y = padding.top + chartH - ((elevations[i] - minEle) / eleRange) * chartH;
+            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = '#c4703f';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.4)';
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(Math.round(maxEle) + ' m', 4, padding.top + 12);
+        ctx.fillText(Math.round(minEle) + ' m', 4, h - padding.bottom - 4);
+
+        ctx.textAlign = 'left';
+        ctx.fillText('0 km', padding.left, h - 6);
+        ctx.textAlign = 'right';
+        ctx.fillText('5 km', w - padding.right, h - 6);
+        ctx.textAlign = 'center';
+        ctx.fillText('2.5 km', w / 2, h - 6);
+    }
+
+    render();
+    window.addEventListener('resize', render);
+})();
+
+// ── Form Logic ──
+document.querySelectorAll('input[name="acompanante"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        document.getElementById('companions-count').style.display =
+            this.value === 'Sí' ? 'block' : 'none';
+    });
+});
+
+// ── Google Sheets Integration ──
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx0DwYyGXCuB1CDfrvWAEHSCLAF0saPCsU-bFfHam0y71h0UQgMcTrF8L35Qw8NLjuC/exec';
+
+document.getElementById('registration-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const btn = this.querySelector('button[type="submit"]');
+    const btnOriginalHTML = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = 'Enviando...';
+
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData.entries());
+
+    try {
+        await fetch(SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify(data),
+            mode: 'no-cors'
+        });
+
+        document.getElementById('form-container').style.display = 'none';
+        document.getElementById('form-success').classList.add('active');
+        document.getElementById('form-success').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = btnOriginalHTML;
+        alert(document.documentElement.lang === 'en'
+            ? 'Something went wrong. Please try again.'
+            : 'Algo salió mal. Por favor intenta de nuevo.');
+    }
+});
+</script>
+
+</body>
+</html>
