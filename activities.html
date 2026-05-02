@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pre-Wedding Activities — Mexico City</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --sand: #f5ebe0;
+            --sand-light: #faf6f0;
+            --cream: #fffdf8;
+            --blue: #2a5f8f;
+            --blue-light: #5a9fcf;
+            --blue-pale: #d6e8f5;
+            --orange: #d4763c;
+            --orange-light: #e8a87c;
+            --purple: #8b5e83;
+            --purple-light: #c4a0bc;
+            --pink: #d4838f;
+            --pink-light: #ebbfc5;
+            --yellow: #d4a843;
+            --yellow-light: #f0d78c;
+            --green: #6b8f5e;
+            --green-light: #a3c494;
+            --coral: #e06b5e;
+            --magenta: #c44b8c;
+            --charcoal: #2a2520;
+            --text: #4a3f3a;
+            --text-light: #8a7e76;
+            --border: #e8e0d6;
+            --gold: #c9a96e;
+            --gold-light: #e6d5b0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            background: var(--sand);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        .script-font {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        /* ════════════════════════════════
+           DECORATIVE ELEMENTS
+           ════════════════════════════════ */
+
+        /* Top corner floral decorations */
+        .floral-top-left, .floral-top-right {
+            position: fixed;
+            top: 0;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+        .floral-top-left { left: 0; }
+        .floral-top-right { right: 0; transform: scaleX(-1); }
+
+        /* Bottom floral cluster */
+        .floral-bottom {
+            text-align: center;
+            padding: 0;
+            pointer-events: none;
+            line-height: 0;
+        }
+
+        /* ════════════════════════════════
+           HERO
+           ════════════════════════════════ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(170deg, #1a2a3a 0%, #2a4a6a 40%, #2a5f8f 70%, #3a7ab5 100%);
+            color: white;
+            padding: 4rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 30%, rgba(42, 95, 143, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(212, 118, 60, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(212, 168, 67, 0.1) 0%, transparent 60%);
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='1.5'/%3E%3Ccircle cx='0' cy='0' r='1.5'/%3E%3Ccircle cx='60' cy='0' r='1.5'/%3E%3Ccircle cx='0' cy='60' r='1.5'/%3E%3Ccircle cx='60' cy='60' r='1.5'/%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 680px;
+        }
+
+        .hero-floral {
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-floral svg {
+            width: 120px;
+            height: auto;
+        }
+
+        .hero-date {
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            font-size: 0.72rem;
+            color: var(--gold-light);
+            font-weight: 400;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(3.5rem, 10vw, 6rem);
+            font-weight: 400;
+            line-height: 1.1;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+
+        .hero-subtitle-line {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 400;
+            font-style: italic;
+            color: rgba(255,255,255,0.55);
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-ampersand {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.5rem;
+            color: var(--orange-light);
+            display: block;
+            margin: 0.25rem 0;
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gold-light);
+            text-decoration: none;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 500;
+            transition: color 0.3s;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 0.9rem 2rem;
+            border-radius: 50px;
+        }
+
+        .hero-cta:hover {
+            color: white;
+            border-color: rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.06);
+        }
+
+        .hero-cta svg {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.3s;
+        }
+
+        .hero-cta:hover svg { transform: translateY(3px); }
+
+        /* ════════════════════════════════
+           SHARED
+           ════════════════════════════════ */
+        section { padding: 6rem 2rem; }
+
+        .container { max-width: 1100px; margin: 0 auto; }
+        .container--narrow { max-width: 720px; margin: 0 auto; }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+
+        .section-ornament {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .section-ornament::before,
+        .section-ornament::after {
+            content: '';
+            width: 40px;
+            height: 1px;
+            background: var(--blue-light);
+        }
+
+        .section-ornament-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--blue);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .section-label {
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-size: 0.65rem;
+            color: var(--blue);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
+            font-weight: 400;
+            color: var(--charcoal);
+        }
+
+        .section-subtitle {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.05rem;
+            color: var(--text-light);
+            margin-top: 0.5rem;
+        }
+
+        /* ════════════════════════════════
+           CALENDAR
+           ════════════════════════════════ */
+        .calendar-section {
+            background: var(--sand-light);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1.25rem;
+        }
+
+        .day-column {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .day-header {
+            background: var(--charcoal);
+            color: white;
+            padding: 1.1rem 0.75rem;
+            text-align: center;
+            border-radius: 16px 16px 0 0;
+            position: relative;
+        }
+
+        .day-header .day-name {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.3rem;
+            font-weight: 400;
+        }
+
+        .day-header .day-date {
+            font-size: 0.7rem;
+            font-weight: 300;
+            opacity: 0.6;
+            margin-top: 0.15rem;
+            letter-spacing: 1px;
+        }
+
+        .day-header.day-wed-header { background: var(--coral); }
+        .day-header.day-thu-header { background: var(--magenta); }
+        .day-header.accent { background: var(--green); }
+        .day-header.wedding-day {
+            background: linear-gradient(135deg, var(--orange), var(--pink));
+        }
+        .day-header.soft { background: var(--purple); }
+
+        .day-body {
+            background: var(--cream);
+            border: 1px solid var(--border);
+            border-top: none;
+            border-radius: 0 0 16px 16px;
+            padding: 0.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            box-shadow: 0 4px 16px rgba(58, 46, 42, 0.05);
+        }
+
+        .activity-card {
+            padding: 1rem;
+            border-radius: 12px;
+            transition: background 0.2s;
+        }
+
+        .activity-card:hover { background: var(--sand-light); }
+
+        .activity-time {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--blue);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--charcoal);
+            margin-bottom: 0.3rem;
+            line-height: 1.3;
+        }
+
+        .activity-desc {
+            font-size: 0.78rem;
+            color: var(--text-light);
+            line-height: 1.55;
+            margin-bottom: 0.4rem;
+        }
+
+        .activity-location {
+            font-size: 0.7rem;
+            color: var(--green);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .activity-location svg {
+            width: 12px;
+            height: 12px;
+            fill: var(--green);
+            flex-shrink: 0;
+        }
+
+        .activity-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 0 0.5rem;
+        }
+
+        /* Wedding card */
+        .wedding-card {
+            text-align: center;
+            padding: 2rem 1rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wedding-card .wedding-icon {
+            font-size: 2.2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .wedding-card .activity-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: var(--pink);
+        }
+
+        .wedding-card .activity-desc {
+            font-style: italic;
+        }
+
+        /* Shakeout link */
+        .btn-shakeout {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: none;
+            color: var(--blue);
+            text-decoration: none;
+            padding: 0.45rem 0;
+            font-weight: 600;
+            font-size: 0.72rem;
+            letter-spacing: 0.5px;
+            transition: gap 0.2s;
+            border-bottom: 1px solid var(--blue-light);
+            margin-top: 0.25rem;
+        }
+
+        .btn-shakeout:hover { gap: 0.6rem; }
+
+        /* Sunday ideas */
+        .ideas-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .ideas-list li {
+            font-size: 0.78rem;
+            color: var(--text-light);
+            padding: 0.45rem 0;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            line-height: 1.4;
+        }
+
+        .ideas-list li:last-child { border-bottom: none; }
+
+        /* ════════════════════════════════
+           RSVP FORM
+           ════════════════════════════════ */
+        .rsvp-section {
+            background: var(--sand);
+            position: relative;
+        }
+
+        .rsvp-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--blue), var(--coral), var(--magenta), var(--green), var(--yellow));
+        }
+
+        .form-card {
+            background: var(--cream);
+            border-radius: 24px;
+            padding: 3rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 40px rgba(58, 46, 42, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--blue), var(--coral), var(--magenta));
+        }
+
+        .form-intro {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: var(--text-light);
+            font-size: 1.05rem;
+        }
+
+        .form-group { margin-bottom: 1.75rem; }
+
+        .form-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.6rem;
+            color: var(--charcoal);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.9rem 1.15rem;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: white;
+            color: var(--text);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(42, 95, 143, 0.12);
+        }
+
+        .form-input::placeholder { color: #c5b8aa; }
+
+        /* Guest fields */
+        .guests-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .guest-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .guest-row .form-input { flex: 1; }
+
+        .guest-number {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--blue), var(--blue-light));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .btn-remove-guest {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border);
+            background: white;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .btn-remove-guest:hover {
+            border-color: #e74c3c;
+            color: #e74c3c;
+            background: #fef2f2;
+        }
+
+        .btn-add-guest {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: none;
+            border: 1.5px dashed var(--blue-light);
+            color: var(--blue);
+            padding: 0.7rem 1.25rem;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 0.25rem;
+        }
+
+        .btn-add-guest:hover {
+            border-color: var(--blue);
+            background: rgba(42, 95, 143, 0.06);
+        }
+
+        .btn-add-guest svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Activity checkboxes */
+        .form-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+            margin: 2rem 0;
+        }
+
+        .activities-checklist {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0.75rem;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: background 0.15s;
+            border-radius: 10px;
+        }
+
+        .checklist-item:last-child { border-bottom: none; }
+
+        .checklist-item:hover { background: rgba(42, 95, 143, 0.04); }
+
+        .checklist-item input[type="checkbox"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            flex-shrink: 0;
+            position: relative;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .checklist-item input[type="checkbox"]:checked {
+            background: var(--blue);
+            border-color: var(--blue);
+        }
+
+        .checklist-item input[type="checkbox"]:checked::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 7px;
+            width: 5px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2.5px 2.5px 0;
+            transform: rotate(45deg);
+        }
+
+        .checklist-item input[type="checkbox"]:focus {
+            box-shadow: 0 0 0 3px rgba(42, 95, 143, 0.15);
+        }
+
+        .checklist-info { flex: 1; min-width: 0; }
+
+        .checklist-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--charcoal);
+            line-height: 1.3;
+        }
+
+        .checklist-detail {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 0.1rem;
+        }
+
+        .checklist-day {
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--purple);
+            white-space: nowrap;
+        }
+
+        /* Color-coded day badges */
+        .checklist-day.day-wed { color: var(--coral); }
+        .checklist-day.day-thu { color: var(--magenta); }
+        .checklist-day.day-fri { color: var(--green); }
+
+        /* Shakeout run special row */
+        .shakeout-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0.75rem;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            gap: 1rem;
+            border-radius: 10px;
+        }
+
+        .shakeout-row .checklist-info { flex: 1; }
+
+        .btn-shakeout-form {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: linear-gradient(135deg, var(--charcoal), #5a3e34);
+            color: white;
+            text-decoration: none;
+            padding: 0.55rem 1.15rem;
+            border-radius: 50px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.25s;
+            white-space: nowrap;
+        }
+
+        .btn-shakeout-form:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(58, 46, 42, 0.2);
+        }
+
+        /* Shakeout CTA after RSVP */
+        .shakeout-cta {
+            text-align: center;
+            margin-top: 2rem;
+            background: var(--cream);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem 2.5rem;
+            box-shadow: 0 4px 16px rgba(42, 95, 143, 0.06);
+        }
+
+        .shakeout-cta-text {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.1rem;
+            color: var(--text);
+            margin-bottom: 1.25rem;
+        }
+
+        .shakeout-cta a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, var(--green), #4a7a3e);
+            color: white;
+            text-decoration: none;
+            padding: 0.9rem 2rem;
+            border-radius: 50px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.25s;
+            box-shadow: 0 4px 16px rgba(107, 143, 94, 0.3);
+        }
+
+        .shakeout-cta a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(107, 143, 94, 0.4);
+        }
+
+        /* Submit */
+        .form-submit {
+            margin-top: 2.5rem;
+            text-align: center;
+        }
+
+        .btn-submit {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--blue), var(--blue-light));
+            color: white;
+            padding: 1.15rem 3.5rem;
+            border-radius: 50px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(42, 95, 143, 0.25);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(42, 95, 143, 0.35);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Success */
+        .form-success {
+            display: none;
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .form-success.active { display: block; }
+
+        .form-success .success-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-success h3 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.8rem;
+            font-weight: 400;
+            margin-bottom: 0.75rem;
+            color: var(--charcoal);
+        }
+
+        .form-success p {
+            color: var(--text-light);
+            font-size: 1.05rem;
+            font-style: italic;
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* ════════════════════════════════
+           MAP
+           ════════════════════════════════ */
+        .map-section {
+            background: var(--charcoal);
+            color: white;
+            padding: 5rem 2rem;
+            position: relative;
+        }
+
+        .map-section .section-ornament::before,
+        .map-section .section-ornament::after { background: var(--gold); }
+        .map-section .section-ornament-dot { background: var(--gold); }
+        .map-section .section-label { color: var(--gold-light); }
+        .map-section .section-title { color: white; }
+        .map-section .section-subtitle { color: rgba(255,255,255,0.4); }
+
+        #map {
+            width: 100%;
+            height: 450px;
+            border-radius: 20px;
+            border: 2px solid rgba(255,255,255,0.08);
+        }
+
+        /* ════════════════════════════════
+           FOOTER
+           ════════════════════════════════ */
+        footer {
+            text-align: center;
+            padding: 4rem 2rem 3rem;
+            background: var(--sand-light);
+            border-top: 1px solid var(--border);
+            position: relative;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--blue), var(--coral), var(--magenta), var(--green), var(--yellow));
+        }
+
+        .footer-ornament {
+            margin-bottom: 1.5rem;
+        }
+
+        footer h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2rem;
+            font-weight: 400;
+            color: var(--charcoal);
+            margin-bottom: 0.5rem;
+        }
+
+        footer p {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            font-style: italic;
+            font-family: 'Playfair Display', serif;
+        }
+
+        footer a {
+            color: var(--blue);
+            text-decoration: none;
+            font-style: normal;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+        }
+
+        footer a:hover { text-decoration: underline; }
+
+        /* ════════════════════════════════
+           RESPONSIVE
+           ════════════════════════════════ */
+        @media (max-width: 960px) {
+            .calendar-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 1rem;
+            }
+
+            .day-column:nth-child(4) {
+                grid-column: 1 / -1;
+            }
+
+            .day-column:nth-child(4) .day-body {
+                min-height: auto;
+            }
+
+            .wedding-card { padding: 1.5rem; }
+
+            .floral-top-left, .floral-top-right { display: none; }
+        }
+
+        @media (max-width: 640px) {
+            section { padding: 4rem 1.25rem; }
+
+            .hero { min-height: 85vh; padding: 3rem 1.5rem; }
+            .hero h1 { font-size: clamp(3rem, 12vw, 4.5rem); }
+
+            .calendar-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .form-card { padding: 1.75rem; }
+
+            #map { height: 300px; }
+
+            .checklist-item { padding: 0.85rem 0.25rem; }
+
+            .section-title {
+                font-size: clamp(2rem, 7vw, 3rem);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Decorative corner florals -->
+<div class="floral-top-left">
+    <svg width="140" height="140" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 0C0 0 20 40 10 70C0 100 30 120 30 120" stroke="#2a5f8f" stroke-width="1.5" fill="none" opacity="0.4"/>
+        <path d="M0 0C0 0 40 20 70 10C100 0 120 30 120 30" stroke="#8b5e83" stroke-width="1.5" fill="none" opacity="0.4"/>
+        <circle cx="15" cy="25" r="8" fill="#d4838f" opacity="0.3"/>
+        <circle cx="25" cy="15" r="6" fill="#d4a843" opacity="0.3"/>
+        <circle cx="8" cy="45" r="5" fill="#6b8f5e" opacity="0.25"/>
+        <circle cx="45" cy="8" r="5" fill="#8b5e83" opacity="0.25"/>
+        <path d="M5 60C15 55 20 45 18 35" stroke="#6b8f5e" stroke-width="1" fill="none" opacity="0.3"/>
+        <path d="M60 5C55 15 45 20 35 18" stroke="#d4a843" stroke-width="1" fill="none" opacity="0.3"/>
+    </svg>
+</div>
+<div class="floral-top-right">
+    <svg width="140" height="140" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 0C0 0 20 40 10 70C0 100 30 120 30 120" stroke="#2a5f8f" stroke-width="1.5" fill="none" opacity="0.4"/>
+        <path d="M0 0C0 0 40 20 70 10C100 0 120 30 120 30" stroke="#8b5e83" stroke-width="1.5" fill="none" opacity="0.4"/>
+        <circle cx="15" cy="25" r="8" fill="#d4838f" opacity="0.3"/>
+        <circle cx="25" cy="15" r="6" fill="#d4a843" opacity="0.3"/>
+        <circle cx="8" cy="45" r="5" fill="#6b8f5e" opacity="0.25"/>
+        <circle cx="45" cy="8" r="5" fill="#8b5e83" opacity="0.25"/>
+        <path d="M5 60C15 55 20 45 18 35" stroke="#6b8f5e" stroke-width="1" fill="none" opacity="0.3"/>
+        <path d="M60 5C55 15 45 20 35 18" stroke="#d4a843" stroke-width="1" fill="none" opacity="0.3"/>
+    </svg>
+</div>
+
+<!-- ════════════════════════════════
+     HERO
+     ════════════════════════════════ -->
+<section class="hero">
+    <div class="hero-content">
+        <!-- Decorative floral element -->
+        <div class="hero-floral">
+            <svg viewBox="0 0 120 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 20C30 10 40 8 60 8C80 8 90 10 100 20" stroke="rgba(255,255,255,0.2)" stroke-width="1" fill="none"/>
+                <path d="M30 20C38 14 48 12 60 12C72 12 82 14 90 20" stroke="rgba(255,255,255,0.15)" stroke-width="1" fill="none"/>
+                <circle cx="60" cy="8" r="3" fill="rgba(232,168,124,0.5)"/>
+                <circle cx="40" cy="14" r="2" fill="rgba(212,131,143,0.4)"/>
+                <circle cx="80" cy="14" r="2" fill="rgba(212,131,143,0.4)"/>
+                <circle cx="25" cy="20" r="2.5" fill="rgba(139,94,131,0.4)"/>
+                <circle cx="95" cy="20" r="2.5" fill="rgba(139,94,131,0.4)"/>
+                <path d="M48 10L44 6M52 9L50 4M68 9L70 4M72 10L76 6" stroke="rgba(107,143,94,0.4)" stroke-width="0.8"/>
+            </svg>
+        </div>
+        <p class="hero-date">May 13 &mdash; 17, 2026</p>
+        <h1>Pre-Wedding Activities</h1>
+        <a href="#rsvp" class="hero-cta">
+            RSVP Below
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        </a>
+    </div>
+</section>
+
+<!-- ════════════════════════════════
+     CALENDAR
+     ════════════════════════════════ -->
+<section class="calendar-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-ornament"><span class="section-ornament-dot"></span></div>
+            <p class="section-label">The Week</p>
+            <h2 class="section-title">What We Have Planned</h2>
+        </div>
+
+        <div class="calendar-grid">
+
+            <!-- Wednesday -->
+            <div class="day-column">
+                <div class="day-header day-wed-header">
+                    <div class="day-name">Wednesday</div>
+                    <div class="day-date">May 13</div>
+                </div>
+                <div class="day-body">
+                    <div class="activity-card">
+                        <div class="activity-time">8:30 PM</div>
+                        <div class="activity-title">🎸 El lugar del Mariachi</div>
+                        <div class="activity-desc">Have a traditional Mexican dinner while enjoying a performance with dance and mariachi.</div>
+                        <div class="activity-location">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+                            Hamburgo 86, Juarez, Cuauhtemoc, 06600 CDMX
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thursday -->
+            <div class="day-column">
+                <div class="day-header day-thu-header">
+                    <div class="day-name">Thursday</div>
+                    <div class="day-date">May 14</div>
+                </div>
+                <div class="day-body">
+                    <div class="activity-card">
+                        <div class="activity-time">9:00 AM – 12:00 PM</div>
+                        <div class="activity-title">Mercado Jamaica 💐</div>
+                        <div class="activity-desc">Visit this traditional Mexican market where we'll enjoy some street food and pick flowers for the bridesmaids' bouquets.</div>
+                        <div class="activity-location">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+                            Mercado Jamaica
+                        </div>
+                    </div>
+                    <div class="activity-divider"></div>
+                    <div class="activity-card">
+                        <div class="activity-time">1:00 PM – 4:00 PM</div>
+                        <div class="activity-title">🏠 Bouquet Making</div>
+                        <div class="activity-desc">We'll gather at JP's family home to build the bridesmaids' bouquets together. All welcome!</div>
+                        <div class="activity-location">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+                            Bajio 320, Colonia Roma
+                        </div>
+                    </div>
+                    <div class="activity-divider"></div>
+                    <div class="activity-card">
+                        <div class="activity-time">5:00 PM</div>
+                        <div class="activity-title">🌮 Taco Hopping in Roma</div>
+                        <div class="activity-desc">Join us as we visit some of our favorite taquerias in the Roma neighborhood.</div>
+                        <div class="activity-location">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+                            Roma Norte
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Friday -->
+            <div class="day-column">
+                <div class="day-header accent">
+                    <div class="day-name">Friday</div>
+                    <div class="day-date">May 15</div>
+                </div>
+                <div class="day-body">
+                    <div class="activity-card">
+                        <div class="activity-time">8:30 AM – 11:00 AM</div>
+                        <div class="activity-title">🏃 Almost-Married Shakeout Run</div>
+                        <div class="activity-desc">A relaxed run through Chapultepec Park, end with a Torta de chilaquiles (JP's favorite).</div>
+                        <div class="activity-location">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+                            Bosque de Chapultepec
+                        </div>
+                        <a href="index.html" target="_blank" rel="noopener" class="btn-shakeout">Sign up for the run &rarr;</a>
+                    </div>
+                    <div class="activity-divider"></div>
+                    <div class="activity-card">
+                        <div class="activity-time">1:30 PM – 4:00 PM</div>
+                        <div class="activity-title">💙 Coyoacan</div>
+                        <div class="activity-desc">Explore this charming neighborhood where we'll eat tostadas and browse a local handicraft market.</div>
+                        <div class="activity-location">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+                            Coyoacan
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Saturday -->
+            <div class="day-column">
+                <div class="day-header wedding-day">
+                    <div class="day-name">Saturday</div>
+                    <div class="day-date">May 16</div>
+                </div>
+                <div class="day-body">
+                    <div class="activity-card wedding-card">
+                        <div class="wedding-icon">💗</div>
+                        <div class="activity-title">The Wedding</div>
+                        <div class="activity-desc">The big day!</div>
+                        <a href="https://nath-and-jp.rsvpify.com/" target="_blank" rel="noopener" class="btn-shakeout" style="margin-top:0.75rem;">Wedding Invitation &rarr;</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sunday -->
+            <div class="day-column">
+                <div class="day-header soft">
+                    <div class="day-name">Sunday</div>
+                    <div class="day-date">May 17</div>
+                </div>
+                <div class="day-body">
+                    <div class="activity-card">
+                        <div class="activity-title">Optional Ideas</div>
+                        <div class="activity-desc">Nothing planned — explore on your own!</div>
+                        <ul class="ideas-list">
+                            <li>🤼 Lucha Libre at Arena Mexico</li>
+                            <li>🏛️ Museo Nacional de Antropologia</li>
+                            <li>🎨 Museo Soumaya</li>
+                            <li>🌮 Street food in Centro Historico</li>
+                            <li>🛍️ Shopping at La Ciudadela</li>
+                            <li>☕ Brunch in Condesa or Roma</li>
+                        </ul>
+                        <a href="https://docs.google.com/document/u/1/d/e/2PACX-1vRK1z-TJoqmKH0qM-6HX38bP84-FVKiV_eMukMK4YMVrdFKRh1HK0VF1UlrgMW1fQ/pub" target="_blank" rel="noopener" class="btn-shakeout" style="margin-top:0.5rem;">Our CDMX guide &rarr;</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ════════════════════════════════
+     RSVP
+     ════════════════════════════════ -->
+<section class="rsvp-section" id="rsvp">
+    <div class="container--narrow">
+        <div class="section-header">
+            <div class="section-ornament"><span class="section-ornament-dot"></span></div>
+            <p class="section-label">RSVP</p>
+            <h2 class="section-title">Let Us Know</h2>
+            <p class="section-subtitle">Check the activities you'd like to join</p>
+        </div>
+
+        <div class="form-card" id="form-container">
+            <p class="form-intro">Let us know what you'd like to join 🎉</p>
+            <form id="activities-form">
+
+                <!-- Guest Names -->
+                <div class="form-group">
+                    <label class="form-label">Guests</label>
+                    <div class="guests-container" id="guests-container">
+                        <div class="guest-row" data-guest="1">
+                            <span class="guest-number">1</span>
+                            <input type="text" class="form-input" name="guest_1" placeholder="Your name" required>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-add-guest" id="btn-add-guest">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                        Add guest
+                    </button>
+                </div>
+
+                <div class="form-divider"></div>
+
+                <!-- Activities -->
+                <div class="form-group">
+                    <label class="form-label">Activities</label>
+                    <div class="activities-checklist">
+
+                        <label class="checklist-item">
+                            <input type="checkbox" name="mariachi">
+                            <div class="checklist-info">
+                                <div class="checklist-name">El lugar del Mariachi</div>
+                                <div class="checklist-detail">Dinner with mariachi and dance</div>
+                            </div>
+                            <span class="checklist-day day-wed">Wed 8:30 PM</span>
+                        </label>
+
+                        <label class="checklist-item">
+                            <input type="checkbox" name="mercado">
+                            <div class="checklist-info">
+                                <div class="checklist-name">Mercado Jamaica</div>
+                                <div class="checklist-detail">Street food and flower picking</div>
+                            </div>
+                            <span class="checklist-day day-thu">Thu 9:00 AM</span>
+                        </label>
+
+                        <label class="checklist-item">
+                            <input type="checkbox" name="bouquet">
+                            <div class="checklist-info">
+                                <div class="checklist-name">Bouquet Making</div>
+                                <div class="checklist-detail">Bajio 320, Colonia Roma</div>
+                            </div>
+                            <span class="checklist-day day-thu">Thu 1:00 PM</span>
+                        </label>
+
+                        <label class="checklist-item">
+                            <input type="checkbox" name="tacos">
+                            <div class="checklist-info">
+                                <div class="checklist-name">Taco Hopping in Roma</div>
+                                <div class="checklist-detail">Our favorite taquerias</div>
+                            </div>
+                            <span class="checklist-day day-thu">Thu 5:00 PM</span>
+                        </label>
+
+                        <label class="checklist-item">
+                            <input type="checkbox" name="coyoacan">
+                            <div class="checklist-info">
+                                <div class="checklist-name">Coyoacan</div>
+                                <div class="checklist-detail">Tostadas and handicraft market</div>
+                            </div>
+                            <span class="checklist-day day-fri">Fri 1:30 PM</span>
+                        </label>
+
+                    </div>
+                </div>
+
+                <div class="form-submit">
+                    <button type="submit" class="btn-submit" id="submit-btn">Submit RSVP</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Shakeout CTA -->
+        <div class="shakeout-cta">
+            <p class="shakeout-cta-text">🏃 Joining the Almost-Married Shakeout Run on Friday?</p>
+            <a href="index.html" target="_blank" rel="noopener">Sign up for the run &rarr;</a>
+        </div>
+
+        <!-- Success state -->
+        <div class="form-card form-success" id="form-success">
+            <div class="success-icon">🎉</div>
+            <h3>You're all set!</h3>
+            <p>Thanks for letting us know — see you in Mexico City.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ════════════════════════════════
+     MAP
+     ════════════════════════════════ -->
+<section class="map-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-ornament"><span class="section-ornament-dot"></span></div>
+            <p class="section-label">Places</p>
+            <h2 class="section-title" style="color:white">Where It All Happens</h2>
+            <p class="section-subtitle" style="color:rgba(255,255,255,0.4)">Key spots around the city</p>
+        </div>
+        <div id="map"></div>
+    </div>
+</section>
+
+<!-- ════════════════════════════════
+     FOOTER
+     ════════════════════════════════ -->
+<footer>
+    <div class="footer-ornament">
+        <svg width="60" height="20" viewBox="0 0 60 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;">
+            <path d="M5 10C15 5 25 3 30 3C35 3 45 5 55 10" stroke="#2a5f8f" stroke-width="1" opacity="0.4"/>
+            <circle cx="30" cy="3" r="2.5" fill="#d4838f" opacity="0.5"/>
+            <circle cx="18" cy="7" r="1.5" fill="#d4a843" opacity="0.4"/>
+            <circle cx="42" cy="7" r="1.5" fill="#8b5e83" opacity="0.4"/>
+        </svg>
+    </div>
+    <h2>See You in Mexico City</h2>
+    <p>Can't wait to celebrate with everyone</p>
+    <p style="margin-top:1.25rem; font-style: normal; font-size: 0.8rem; font-family: 'Inter', sans-serif;">
+        <a href="index.html" target="_blank" rel="noopener">Shakeout Run Page</a>
+    </p>
+</footer>
+
+<!-- ════════════════════════════════
+     SCRIPTS
+     ════════════════════════════════ -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ── Add Guest Logic ──
+(function() {
+    var container = document.getElementById('guests-container');
+    var addBtn = document.getElementById('btn-add-guest');
+    var guestCount = 1;
+
+    addBtn.addEventListener('click', function() {
+        guestCount++;
+        var row = document.createElement('div');
+        row.className = 'guest-row';
+        row.dataset.guest = guestCount;
+        row.innerHTML =
+            '<span class="guest-number">' + guestCount + '</span>' +
+            '<input type="text" class="form-input" name="guest_' + guestCount + '" placeholder="Guest ' + guestCount + ' name" required>' +
+            '<button type="button" class="btn-remove-guest" title="Remove">&times;</button>';
+        container.appendChild(row);
+
+        row.querySelector('.btn-remove-guest').addEventListener('click', function() {
+            row.style.opacity = '0';
+            row.style.transform = 'translateY(-8px)';
+            row.style.transition = 'all 0.25s ease';
+            setTimeout(function() {
+                row.remove();
+                renumber();
+            }, 250);
+        });
+
+        row.querySelector('.form-input').focus();
+    });
+
+    function renumber() {
+        var rows = container.querySelectorAll('.guest-row');
+        guestCount = rows.length;
+        rows.forEach(function(row, i) {
+            var num = i + 1;
+            row.dataset.guest = num;
+            row.querySelector('.guest-number').textContent = num;
+            var input = row.querySelector('.form-input');
+            input.name = 'guest_' + num;
+            if (num === 1) {
+                input.placeholder = 'Your name';
+            } else {
+                input.placeholder = 'Guest ' + num + ' name';
+            }
+        });
+    }
+})();
+
+// ── Map ──
+var map = L.map('map', { scrollWheelZoom: false }).setView([19.3950, -99.1500], 12);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    maxZoom: 19
+}).addTo(map);
+
+var locations = [
+    { name: 'El lugar del Mariachi', desc: 'Dinner with mariachi — Wed 8:30 PM', lat: 19.4264, lng: -99.1577, emoji: '🎸' },
+    { name: 'Mercado Jamaica', desc: 'Street food & flowers — Thu 9 AM', lat: 19.3720, lng: -99.1270, emoji: '🌸' },
+    { name: 'Bouquet Making', desc: 'Bajio 320, Colonia Roma — Thu 1 PM', lat: 19.402849, lng: -99.168125, emoji: '💐' },
+    { name: 'Roma Norte', desc: 'Taco Hopping — Thu 5 PM', lat: 19.4195, lng: -99.1580, emoji: '🌮' },
+    { name: 'Chapultepec', desc: 'Shakeout Run — Fri 8:30 AM', lat: 19.4185, lng: -99.1977, emoji: '🏃' },
+    { name: 'Coyoacan', desc: 'Exploring — Fri 1:30 PM', lat: 19.3467, lng: -99.1617, emoji: '💙' }
+];
+
+locations.forEach(function(loc) {
+    var icon = L.divIcon({
+        html: '<div style="background:linear-gradient(135deg,#2a5f8f,#5a9fcf);color:white;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 3px 12px rgba(58,46,42,0.3);border:2.5px solid white;">' + loc.emoji + '</div>',
+        iconSize: [38, 38],
+        iconAnchor: [19, 19],
+        className: ''
+    });
+
+    L.marker([loc.lat, loc.lng], { icon: icon })
+        .addTo(map)
+        .bindPopup('<strong style="font-family:Playfair Display,serif;">' + loc.name + '</strong><br><span style="color:#8a7e76;font-size:0.85em;">' + loc.desc + '</span>');
+});
+
+var bounds = L.latLngBounds(locations.map(function(l) { return [l.lat, l.lng]; }));
+map.fitBounds(bounds.pad(0.15));
+
+// ── Form Submission ──
+var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxzr_G3npwqhBotHWuBIJL3d0qjEUYC8jQnBGI8dc4FPprmLlI5MpzzsxutqiuAg5Q/exec';
+
+document.getElementById('activities-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    // Validate at least the first guest name is filled
+    var firstGuest = document.querySelector('.guests-container input[name="guest_1"]');
+    if (!firstGuest || !firstGuest.value.trim()) {
+        firstGuest.focus();
+        firstGuest.style.borderColor = '#e74c3c';
+        firstGuest.style.boxShadow = '0 0 0 3px rgba(231,76,60,0.15)';
+        firstGuest.placeholder = 'Please enter your name';
+        return;
+    }
+
+    var btn = document.getElementById('submit-btn');
+    var btnOriginalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+
+    var data = {};
+
+    // Collect guest names
+    var guestInputs = this.querySelectorAll('.guests-container input[type="text"]');
+    var guests = [];
+    guestInputs.forEach(function(input) {
+        if (input.value.trim()) guests.push(input.value.trim());
+    });
+    data.guests = guests.join(', ');
+    data.guest_count = guests.length;
+
+    // Collect checked activities
+    var activities = [];
+    this.querySelectorAll('.activities-checklist input[type="checkbox"]').forEach(function(cb) {
+        data[cb.name] = cb.checked ? 'Yes' : 'No';
+        if (cb.checked) {
+            var label = cb.closest('.checklist-item').querySelector('.checklist-name').textContent;
+            activities.push(label);
+        }
+    });
+    data.activities = activities.join(', ');
+
+    console.log('Form data:', data);
+
+    try {
+        await fetch(SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify(data),
+            mode: 'no-cors'
+        });
+
+        document.getElementById('form-container').style.display = 'none';
+        document.getElementById('form-success').classList.add('active');
+        document.getElementById('form-success').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (err) {
+        btn.disabled = false;
+        btn.textContent = btnOriginalText;
+        alert('Something went wrong. Please try again.');
+    }
+});
+</script>
+
+</body>
+</html>
